@@ -49,11 +49,11 @@ window.addEventListener('message', function (e) {
   if (m === 'hola') { app.postMessage({ finanzas: 'lista' }, origen); return; }
   if (m !== 'escuchar') return;
   if (rec) { rec.stop(); return; }
-  var texto = '', fallo = '';
-  rec = new Voz(); rec.lang = 'es-ES'; rec.interimResults = true; rec.maxAlternatives = 1;
-  rec.onresult = function (r) { texto = ''; for (var i = 0; i < r.results.length; i++) texto += r.results[i][0].transcript; app.postMessage({ finanzas: 'parcial', texto: texto }, origen); };
+  var texto = '', fallo = '', otras = [];
+  rec = new Voz(); rec.lang = 'es-ES'; rec.interimResults = true; rec.maxAlternatives = 5;
+  rec.onresult = function (r) { texto = ''; for (var i = 0; i < r.results.length; i++) texto += r.results[i][0].transcript; otras = []; if (r.results.length === 1) for (i = 1; i < r.results[0].length; i++) otras.push(r.results[0][i].transcript); app.postMessage({ finanzas: 'parcial', texto: texto }, origen); };
   rec.onerror = function (r) { fallo = r.error === 'not-allowed' ? 'El navegador no tiene permiso para usar el micrófono. Actívelo en los ajustes del sitio.' : r.error === 'no-speech' ? 'No he oído nada. Toque el micrófono y vuelva a hablar.' : 'No se ha podido escuchar (' + r.error + ').'; };
-  rec.onend = function () { rec = null; app.postMessage({ finanzas: 'fin', texto: texto, error: fallo }, origen); };
+  rec.onend = function () { rec = null; app.postMessage({ finanzas: 'fin', texto: texto, otras: otras, error: fallo }, origen); };
   rec.start();
 });
 </script>
