@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Finanzas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="theme-color" content="#eef0f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1126" media="(prefers-color-scheme: dark)">
+<style>
+html,body{margin:0;height:100%;background:#eef0f7;color:#5b6380;font:16px system-ui,sans-serif}
+@media (prefers-color-scheme:dark){html,body{background:#0d1126;color:#a0a8c6}}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+p{position:fixed;inset:auto 24px 45%;text-align:center}
+a{color:inherit}
+</style>
+</head>
+<body>
+<!-- Solo es un marco: aquí no hay datos. La app y sus datos exigen la cuenta de Google del propietario. -->
+<p>Abriendo Finanzas…<br><br><a id="d" target="_blank" rel="noopener">Si no aparece, ábrala aquí</a></p>
+<iframe id="f" title="Finanzas" allow="clipboard-write"></iframe>
+<script>
+'use strict';
+var URL_APP = 'https://script.google.com/macros/s/AKfycbzDFj0B-l2pyqqzQ8qggQxbKrDunQhg2fDowOu66_ahv4SME4sqPnO3Y-EWIhLa4eTiLQ/exec';
+document.getElementById('d').href = URL_APP;
+document.getElementById('f').src = URL_APP;
+// Google no deja usar el micrófono dentro de Apps Script: escucha esta página y pasa solo el texto a la app.
+var Voz = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+window.addEventListener('message', function (e) {
+  if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.data || !Voz) return;
+  var app = e.source, origen = e.origin, m = e.data.finanzas;
+  if (m === 'hola') { app.postMessage({ finanzas: 'lista' }, origen); return; }
+  if (m !== 'escuchar') return;
+  if (rec) { rec.stop(); return; }
+  var texto = '', fallo = '';
+  rec = new Voz(); rec.lang = 'es-ES'; rec.interimResults = true; rec.maxAlternatives = 1;
+  rec.onresult = function (r) { texto = ''; for (var i = 0; i < r.results.length; i++) texto += r.results[i][0].transcript; app.postMessage({ finanzas: 'parcial', texto: texto }, origen); };
+  rec.onerror = function (r) { fallo = r.error === 'not-allowed' ? 'El navegador no tiene permiso para usar el micrófono. Actívelo en los ajustes del sitio.' : r.error === 'no-speech' ? 'No he oído nada. Toque el micrófono y vuelva a hablar.' : 'No se ha podido escuchar (' + r.error + ').'; };
+  rec.onend = function () { rec = null; app.postMessage({ finanzas: 'fin', texto: texto, error: fallo }, origen); };
+  rec.start();
+});
+</script>
+</body>
+</html>
