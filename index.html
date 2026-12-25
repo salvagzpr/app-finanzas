@@ -16,17 +16,31 @@ html,body{margin:0;height:100%;background:#eef0f7;color:#5b6380;font:16px system
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 p{position:fixed;inset:auto 24px 45%;text-align:center}
 a{color:inherit}
+#i{position:fixed;inset:0 0 auto;height:56px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;gap:8px;background:#1f2b6e;color:#fff;z-index:2}
+#i[hidden]{display:none}
+#i span{flex:1}
+#i button{font:600 15px system-ui,sans-serif;border:0;border-radius:12px;padding:10px 16px;background:#fff;color:#1f2b6e}
+#i #x{background:none;color:#fff;padding:10px}
+.barra iframe{top:56px;height:calc(100% - 56px)}
 </style>
 </head>
 <body>
 <!-- Solo es un marco: aquí no hay datos. La app y sus datos exigen la cuenta de Google del propietario. -->
 <p>Abriendo Finanzas…<br><br><a id="d" target="_blank" rel="noopener">Si no aparece, ábrala aquí</a></p>
+<div id="i" hidden><span>Instale Finanzas con su icono</span><button id="s">Instalar</button><button id="x">Ahora no</button></div>
 <iframe id="f" title="Finanzas" allow="clipboard-write"></iframe>
 <script>
 'use strict';
 var URL_APP = 'https://script.google.com/macros/s/AKfycbzDFj0B-l2pyqqzQ8qggQxbKrDunQhg2fDowOu66_ahv4SME4sqPnO3Y-EWIhLa4eTiLQ/exec';
 document.getElementById('d').href = URL_APP;
 document.getElementById('f').src = URL_APP;
+// Instalación: el navegador avisa cuando se puede; la barra no sale si ya está instalada.
+var inst = null, barra = document.getElementById('i');
+function verBarra(v) { barra.hidden = !v; document.body.className = v ? 'barra' : ''; }
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); inst = e; verBarra(true); });
+window.addEventListener('appinstalled', function () { verBarra(false); });
+document.getElementById('x').onclick = function () { verBarra(false); };
+document.getElementById('s').onclick = function () { if (inst) inst.prompt(); inst = null; verBarra(false); };
 // Google no deja usar el micrófono dentro de Apps Script: escucha esta página y pasa solo el texto a la app.
 var Voz = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
 window.addEventListener('message', function (e) {
