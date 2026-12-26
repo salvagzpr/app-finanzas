@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Finanzas</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="cartera-192.png">
-<link rel="apple-touch-icon" href="cartera-180.png">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
 <meta name="theme-color" content="#eef0f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1126" media="(prefers-color-scheme: dark)">
 <style>
@@ -42,10 +42,15 @@ window.addEventListener('appinstalled', function () { verBarra(false); });
 document.getElementById('x').onclick = function () { verBarra(false); };
 document.getElementById('s').onclick = function () { if (inst) inst.prompt(); inst = null; verBarra(false); };
 // Google no deja usar el micrófono dentro de Apps Script: escucha esta página y pasa solo el texto a la app.
-var Voz = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+var Voz = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, ultRecarga = 0;
 window.addEventListener('message', function (e) {
-  if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.data || !Voz) return;
+  if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
   var app = e.source, origen = e.origin, m = e.data.finanzas;
+  if (m === 'recargar') {  // la app avisa de que hay una versión publicada más nueva; como mucho una vez por minuto
+    if (Date.now() - ultRecarga > 60000 && !rec) { ultRecarga = Date.now(); document.getElementById('f').src = URL_APP; }
+    return;
+  }
+  if (!Voz) return;
   if (m === 'hola') { app.postMessage({ finanzas: 'lista' }, origen); return; }
   if (m !== 'escuchar') return;
   if (rec) { rec.stop(); return; }
