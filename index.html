@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="cartera-180.png?v=2">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121518" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <style>
 html,body{margin:0;height:100%;background:#ffffff;color:#59626d;font:16px system-ui,sans-serif}
 @media (prefers-color-scheme:dark){html,body{background:#121518;color:#9ea7b1}}
@@ -31,6 +32,7 @@ a{color:inherit}
 <iframe id="f" title="Finanzas" allow="clipboard-write"></iframe>
 <script>
 'use strict';
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 var URL_APP = 'https://script.google.com/macros/s/AKfycbzDFj0B-l2pyqqzQ8qggQxbKrDunQhg2fDowOu66_ahv4SME4sqPnO3Y-EWIhLa4eTiLQ/exec';
 document.getElementById('d').href = URL_APP;
 document.getElementById('f').src = URL_APP;
