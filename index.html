@@ -39,7 +39,11 @@ document.getElementById('f').src = URL_APP;
 // Instalación: el navegador avisa cuando se puede; la barra no sale si ya está instalada.
 var inst = null, barra = document.getElementById('i');
 function verBarra(v) { barra.hidden = !v; document.body.className = v ? 'barra' : ''; }
-window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); inst = e; verBarra(true); });
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  if (/Android/.test(navigator.userAgent)) return;  // en el móvil la pone «Logos»: instalarla desde aquí duplicaba el icono
+  inst = e; verBarra(true);
+});
 window.addEventListener('appinstalled', function () { verBarra(false); });
 document.getElementById('x').onclick = function () { verBarra(false); };
 document.getElementById('s').onclick = function () { if (inst) inst.prompt(); inst = null; verBarra(false); };
